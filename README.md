@@ -1,105 +1,50 @@
-# 🏯 Shogi Web (将棋) — The Art & Strategy of Japanese Chess
+# Shogi Web (将棋)
 
-A modern, authentic, fullstack Japanese Chess (Shogi) web application featuring an intelligent AI engine, online matchmaking, Pass & Play, Tsumeshogi mating puzzles, multi-language support, Dan/Kyu ratings, and procedural traditional Japanese music.
+## Game concept
 
-![Shogi Web](https://img.shields.io/badge/Language-JavaScript%20ES6-yellow)
-![Platform](https://img.shields.io/badge/Platform-Web%20%7C%20Vercel%20%7C%20Cloudflare-blue)
-![License](https://img.shields.io/badge/License-MIT-green)
+**Shogi Web (将棋)** is a browser-based **Japanese Chess (Shogi) strategy board game**. On a 9×9 board, the player moves and promotes traditional pieces, captures opponent pieces onto a Komadai stand, and drops them back onto the board as allies to trap the opponent's King in checkmate against an AI engine or a local human opponent (or while solving Tsumeshogi mating puzzles).
 
----
+## Current progress
 
-## ✨ Features
+- [x] **9×9 Shogi rules engine (`js/engine/shogi.js`, `js/engine/constants.js`)**: Complete starting setup, legal move generation for all 14 piece types (including promoted Dragon, Horse, and Tokin), captures, Komadai drops, optional and mandatory promotion rules, Nifu (two-pawn rule), Uchifuzume (pawn-drop checkmate prohibition), check/checkmate/stalemate/fourfold-repetition (`Sennichite`) detection, move undo, Japanese/Western notation, and SFEN export (`toSFEN`).
+- [x] **AI opponent (`js/engine/ai.js`)**: Four selectable difficulty levels (`novice`, `apprentice`, `tactician`, and `master`) using Alpha-Beta search (`depth 2` and `depth 3`), move ordering, material/positional evaluation, hand-piece values, and King-safety heuristics, with Sente, Gote, or random side selection.
+- [x] **Board UI, themes, and localization (`js/ui.js`, `js/i18n.js`, `css/`)**: Interactive 9×9 board with legal move, capture, check, and last-move highlights, board flip toggle, 3 themes (Traditional Kaya Wood, Zen Slate Dark, Cherry Blossom Sakura), 4 piece inscription styles (2-Kanji, 1-Kanji, Beginner Guide dots, Western), and 3 interface languages (English, Japanese, Russian).
+- [x] **Move history & live replay (`js/app.js`, `js/ui.js`)**: Displays recorded moves in Japanese and Western notation and lets players inspect any past board state via `⏮`, `◀`, `▶`, `⏭ Latest`, or by clicking moves in the log.
+- [x] **Tsumeshogi mating puzzles (`js/engine/puzzles.js`, `js/app.js`)**: Five tactical puzzles (three Mate-in-1 and two Mate-in-3) with hints, validation feedback, and automated defense replies.
+- [x] **Procedural Japanese audio (`js/audio.js`)**: Web Audio API synthesis for wooden piece clack, capture, drop, promotion, check, and victory SFX plus 4 selectable traditional background music tracks with volume and mute controls.
+- [x] **Standalone single-file and server launch (`build_bundle.py`, `build_single_file.py`, `run.sh`)**: Bundled `index.html` and single-file `shogi.html` run directly in the browser or via `server.py`, with engine and puzzle test suites (`tests/test_engine.js`, `tests/test_puzzles.js`) passing under `jsc`.
+- [ ] **Interactive Academy tutorial (`js/tutorialAnimator.js`, `js/engine/tutorial.js`)**: *Working part:* the 8 trilingual lessons and the 5×5 animated theater (`Watch Animation` tab with Play/Pause/Step/Replay) work as intended. *Remaining:* the `Practice 9×9 Board` tab in lessons 2–8 sets `owner` instead of `player` in `setupBoard()`, and `startRobotMatch()`/`startFriendMatch()` in `js/app.js` do not restore board visibility after visiting Tutorial unless the `Play vs AI` or `Pass & Play` header tab is clicked.
+- [ ] **Player accounts & sign-in (`js/accounts.js`, `server.py`)**: *Working part:* local account registration/login in `localStorage` (with optional sync to `/api/accounts` when running `server.py`), K=32 ELO rating updates after AI games, and Dan/Kyu rank titles. *Remaining:* replacing the simulated `loginWithGoogle` profile form with real Google OAuth 2.0 authentication.
+- [ ] **Multiplayer & matchmaking (`js/app.js`, `server.py`)**: *Working part:* local two-player Pass & Play on one device (`mode = 'pvp'`) and generating/copying a `?room=` link that opens directly into PvP mode. *Remaining:* real networked room synchronization (WebSockets/backend state) and real online matchmaking (`startRandomMatchmaking` currently shows a radar animation, selects a preset opponent name, and starts an AI match).
+- [ ] **Post-game move analyzer & game archive (`js/engine/analyzer.js`, `js/app.js`)**: *Working part:* finished AI and Pass & Play matches are saved to `localStorage` and listed in the `Past Games` modal. *Remaining:* fixing runtime bugs in `GameAnalyzer.analyzeGame()` (which calls non-existent `sim.formatNotation(...)` instead of `formatJapaneseMove`/`formatWesternMove` and passes arguments in reversed order to `this.ai.orderMoves()`).
+- [ ] **Player clocks & timer (`js/app.js`)**: *Working part:* the `10:00` clock UI badges and `startTimer()` / `updateClockDisplays()` logic are implemented. *Remaining:* adding a UI setting to toggle `this.timerEnabled` (currently fixed to `false`) so clocks count down during matches.
+- [ ] **Advanced Shogi rules & backend endpoints (`js/engine/shogi.js`, `server.py`)**: *Working part:* fourfold repetition (`Sennichite`) draw detection in `ShogiGame` and static/`/api/accounts` endpoints in `server.py`. *Remaining:* distinguishing Perpetual Check Foul (`foul_loss`) and 24-point Impasse rules in `ShogiGame`, and wiring `/api/openings` and replacing the stub `/api/analyze` endpoint in `server.py`.
 
-- **🏯 Main Landing Page**: Traditional Japanese aesthetic with watermark calligraphy (`将`), player status badge, and glowing call-to-action match starter.
-- **🤖 Intelligent AI Bots**: 4 tailored skill levels:
-  - 🐣 **Novice (初級 / ~1000 ELO · 15-Kyu)** — Forgiving moves, perfect for beginners.
-  - ⚔️ **Apprentice (中級 / ~1250 ELO · 8-Kyu)** — Solid tactical play and defense.
-  - 🏯 **Tactician (上級 / ~1500 ELO · 2-Kyu)** — Sharp calculation, active drops, and castle attacks.
-  - 👑 **Master (有段者 / ~1750 ELO · Dan Master)** — Minimax evaluation with piece-square tables and endgame pressure.
-- **👥 Multiplayer & Matchmaking**:
-  - **Invite a Friend / Pass & Play**: Shareable room link or local two-player hotseat mode.
-  - **Random Opponent Matchmaking**: Animated radar scanner that matches you against simulated active players near your rating.
-- **📜 Move History & Replay**: Step through moves with standard Japanese notation (`☗7六歩`) using `[⏮ First]`, `[◀ Prev]`, `[▶ Next]`, and `[⏭ Latest]` controls, or click any move directly in the log to inspect the board.
-- **👤 Player Accounts & Official Rating**:
-  - ELO rating calculations with Dan/Kyu ranking ladder (from 15-Kyu apprentice to 5-Dan Grandmaster).
-  - Client-side persistence via `localStorage` with optional backend sync.
-- **🎵 Traditional Japanese Audio**:
-  - Procedural Web Audio API synthesizer generating traditional Koto and Shakuhachi melodies.
-  - Authentic wooden piece snap sound effects (*"Pachi!"*).
-- **🎨 Custom Aesthetics & Accessibility**:
-  - 3 board themes: Traditional Kaya Wood (本榧), Zen Slate Dark (玄昌石), and Sakura Cherry Blossom (桜).
-  - 4 piece inscription styles: Traditional 2-Kanji, Simplified 1-Kanji, International Western symbols, and Beginner Guide with movement dots.
-- **🌐 Internationalization (i18n)**: 1-click toggle between English and Japanese (日本語).
-- **📦 100% Zero-Dependency Standalone Mode**: Can be deployed to any static host or opened directly as `shogi.html` in any browser offline.
+## Prototype screenshots
 
----
+![Shogi Web Landing Page](screenshots/landing-view.png)
 
-## 📁 Project Structure
+*Main landing view (`#landing-view`) displaying the signed-in player profile badge, Japanese calligraphy hero card, "Start Game" CTA, and quick-launch buttons for puzzles, tutorial academy, past games, and settings.*
 
-```
-shogi-web/
-├── index.html            # Main web entrypoint (optimized for Vercel / Cloudflare Pages)
-├── shogi.html            # 100% standalone single-file version (CSS + JS all inlined)
-├── css/
-│   ├── styles.css        # Layout, themes, landing page, and general styling
-│   ├── board.css         # 9x9 Shogi board grid and coordinate markers
-│   ├── pieces.css        # Traditional wooden pieces and promotion rendering
-│   └── modal.css         # Match setup wizard, settings, and account modals
-├── js/
-│   ├── app.js            # Main application controller and event bindings
-│   ├── ui.js             # Board renderer, komadai stands, and history log
-│   ├── audio.js          # Web Audio synthesizer for BGM and piece snaps
-│   ├── accounts.js       # Player account management, ELO, and Dan-Kyu ranks
-│   ├── i18n.js           # English / Japanese internationalization dictionary
-│   ├── bundle.js         # Unified client bundle for direct browser execution
-│   └── engine/
-│       ├── shogi.js      # Complete rules engine (Drops, Promotion, Nifu, Uchifuzume)
-│       ├── ai.js         # Minimax search AI with heuristic evaluation
-│       ├── constants.js  # Piece types, movement vectors, initial setup
-│       ├── puzzles.js    # Tsumeshogi mating puzzles
-│       └── tutorial.js   # Academy lessons and opening guides
-├── tests/
-│   ├── test_engine.js    # Core rules & engine test suite
-│   └── test_puzzles.js   # Checkmate and Uchifuzume test suite
-├── server.py             # Optional lightweight Python HTTP backend
-├── run.sh                # Local launcher script
-├── build_bundle.py       # Bundle generation utility
-└── build_single_file.py  # Standalone single-file HTML generator
-```
+![Shogi Web Active Match vs AI](screenshots/gameplay-view.png)
 
----
+*Active Play vs AI match (`#game-view`) against the Tactician (1500) engine on the 9×9 Kaya Wood board, showing the selected Rook at 2h with highlighted legal destination squares, Komadai piece stands, and recorded Japanese/Western moves in the Move History panel.*
 
-## 🚀 Deployment to Vercel & Cloudflare Pages
+## How one feature works
 
-This project is completely static (HTML, CSS, JavaScript) and requires **no build step** or server configuration.
+**Legal Move Generation & Drop Rule Validation** (`js/engine/shogi.js` — class `ShogiGame`, methods `getLegalMoves`, `isMoveSafe`, `hasPawnInFile`, and `isUchifuzume`; connected to `js/ui.js` — class `ShogiUI`, methods `selectBoardSquare`, `handleHandPieceClick`, and `renderBoard`).
 
-### Deploying to Vercel
-1. Go to [vercel.com](https://vercel.com) and log in with GitHub.
-2. Click **"Add New Project"** -> **"Import Git Repository"**.
-3. Select your `shogi-web` repository.
-4. Leave settings as default:
-   - **Framework Preset**: *Other*
-   - **Root Directory**: `./`
-   - **Build Command**: *(leave empty)*
-   - **Output Directory**: *(leave empty)*
-5. Click **"Deploy"**. Your site will be live on `https://your-repo-name.vercel.app`!
+- **What triggers it:** When a player clicks a friendly piece on the 9×9 board (`handleCellClick` → `selectBoardSquare(x, y)`) or clicks a captured piece on their Komadai stand (`handleHandPieceClick(pieceType, player)`).
+- **How it works:** `ShogiUI` calls `this.game.getLegalMoves(this.game.turn)` and filters the returned move list into `this.legalMovesCache` for the clicked origin square or hand piece type. Inside `ShogiGame.getLegalMoves()`, board moves are generated via `getPseudoMoves()`, checked for optional or mandatory promotion (`canPromote` and `mustPromote`), and filtered by `isMoveSafe()` on a cloned board so the player cannot leave their own King in check. Captured pieces in `this.hands[player]` pass through `getPseudoDrops()`, which enforces rank drop limits (no Pawn/Lance on the farthest rank, no Knight on the last two ranks) and Nifu (`hasPawnInFile`), and `getLegalMoves()` then runs `isUchifuzume()` to reject any Pawn drop that delivers immediate checkmate.
+- **What the player sees:** `ShogiUI.renderBoard()` applies CSS highlight classes across the 9×9 grid: `.selected` on the active piece, `.legal-move` (green dots) on valid empty destination or drop squares, `.legal-capture` on squares holding capturable enemy pieces, and `.in-check` on a King currently under attack.
+- **Predicted effect of one specific change:** If the `this.isUchifuzume(pd.to, player)` check inside `ShogiGame.getLegalMoves()` (`js/engine/shogi.js`, lines 392–396) were removed, dropping a Pawn directly in front of a cornered enemy King for an immediate checkmate would no longer be filtered out. As a result, `ShogiUI` would display a green `.legal-move` dot on that illegal square, both human and AI players would be able to win by Pawn-drop mate (violating official Shogi rules), and the Uchifuzume verification check in `tests/test_puzzles.js` (`pawnDropAt1b === undefined`) would fail.
 
-### Deploying to Cloudflare Pages
-1. Go to the [Cloudflare Dashboard](https://dash.cloudflare.com) -> **Workers & Pages**.
-2. Click **"Create Application"** -> **"Pages"** -> **"Connect to Git"**.
-3. Select your `shogi-web` repository.
-4. Set **Build command** to empty and **Build output directory** to `/`.
-5. Click **"Save and Deploy"**.
+## Semester 2 roadmap
 
----
-
-## 💻 Running Locally
-
-### Option 1: Direct in Browser (No Server)
-Double-click `shogi.html` or `index.html` in Finder, or open it in Chrome / Safari / Edge.
-
-### Option 2: Local Server
-```bash
-./run.sh
-# Server starts at http://localhost:3000
-```
+| Feature | Description | Priority |
+| --- | --- | --- |
+| Networked PvP & Matchmaking | Replace the simulated radar matchmaking (`startRandomMatchmaking`) and local-only `?room=` link with WebSocket room state synchronization in `server.py` (or a dedicated server) for live remote matches and real rating-based queues. | High |
+| Post-Game Move Analyzer Fixes | Fix `GameAnalyzer.analyzeGame()` in `js/engine/analyzer.js` to call `sim.formatJapaneseMove()` instead of non-existent `sim.formatNotation()`, fix the reversed argument order passed to `this.ai.orderMoves()`, and connect `/api/analyze` for deeper evaluation. | High |
+| Academy Practice Board & Mode Switch Fixes | Update `setupBoard()` in lessons 2–8 of `js/engine/tutorial.js` to use `player` instead of `owner`, and ensure `startRobotMatch()` and `startFriendMatch()` in `js/app.js` restore board visibility via `switchMode()` after Tutorial mode. | High |
+| Configurable Match Clocks & Byoyomi | Add time-control options in Match Settings to enable `this.timerEnabled` and configure starting minutes and byoyomi so the `#sente-clock` and `#gote-clock` timers count down during matches. | Medium |
+| Real Google OAuth & Full Pro Rules | Replace the local Google sign-in modal (`loginWithGoogle` in `js/accounts.js`) with real Google OAuth 2.0 login, and implement Perpetual Check Foul (`foul_loss`) and 24-point Impasse detection in `js/engine/shogi.js`. | Low |
